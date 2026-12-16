@@ -1,17 +1,19 @@
-<div class="todo-card-grid" [class.compact]="isCompact()">
-  @for (task of tasks(); track task.id){
-    <app-todo-card [todoTaskItem]="task"/>
-  } @empty {
-    <app-banner [severity]="Severity.Info" [variant]="Variant.Outlined" message="No tasks created."/>
-  }
-  <footer>
+<div>
+  <div class="todo-card-grid" [class.compact]="isCompact()">
+    @for (task of cachedTasks(); track task.id){
+      <app-todo-card [todoTaskItem]="task"/>
+    } @empty {
+      <app-banner [severity]="Severity.Info" [variant]="Variant.Outlined" message="No tasks created."/>
+    }
+  </div>
+  <footer class="d-flex flex-d-row jcon-center">
     @if(virtualized()){
       @if(hasNextPage()){
         <button
           type="button"
           (click)="loadMore.emit()"
         >
-          show more tasks
+          Show More
         </button>
       }
     }

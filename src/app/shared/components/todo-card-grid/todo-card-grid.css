@@ -11,3 +11,6 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.5rem;
 }
+footer{
+  width: 100%;
+}

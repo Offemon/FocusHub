@@ -10,7 +10,7 @@
 @if(pagedTodoTasks(); as resolvedPagedToDoTasks){
   @if(resolvedPagedToDoTasks.isSuccess){
     @if(resolvedPagedToDoTasks.payload && resolvedPagedToDoTasks.payload.items){
-      <app-todo-card-grid [tasks]="resolvedPagedToDoTasks.payload.items" [pageSize]="todoCardGridPageSize"/>
+      <app-todo-card-grid [pagedTasks]="resolvedPagedToDoTasks.payload"/>
     }
   }
   @else{

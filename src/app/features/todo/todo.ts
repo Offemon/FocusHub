@@ -1,4 +1,4 @@
-import { Component, inject, Signal } from '@angular/core';
+import { Component, inject, Signal, viewChild } from '@angular/core';
 import { ModalService } from '../../core/services/modal';
 import { CreateTodoForm } from './components/create-todo-form/create-todo-form';
 import { CreateToDoTaskCommand, ToDoTaskDto } from '../../core/models/todo.model';
@@ -14,6 +14,7 @@ import { Severity } from '../../core/models/Severity';
 import { Variant } from '../../core/models/Variant';
 import { getResolvedTasksStream } from '../../core/utils/route-data';
 import { ROUTE_DATA_KEYS } from '../../core/constants/route.constants';
+import { NumericalConstants } from '../../core/constants/number.constants';
 
 
 @Component({
@@ -28,13 +29,13 @@ export class Todo {
   private readonly snackbarService = inject(SnackbarService);
   protected readonly todoService = inject(TodoService);
   protected readonly todoCardGridPageSize: number = 32;
+  protected readonly todoCardGridInstance = viewChild.required(TodoCardGrid);
 
   protected readonly pagedTodoTasks: Signal<ApiResponse<PagedResult<ToDoTaskDto> | never>> =
     toSignal(
       getResolvedTasksStream(
         this.route,
         ROUTE_DATA_KEYS.PAGED_TODOS,
-        this.todoService,
         this.todoService.initialTasks,
       ),
       {
@@ -54,7 +55,17 @@ export class Todo {
       if (newTaskPayload && typeof newTaskPayload === 'object') {
         this.todoService.CreateToDoTask(newTaskPayload).subscribe({
           next: (response) => {
-            if (response.isSuccess) this.snackbarService.showSuccess('Task successfully created');
+            if (response.isSuccess){
+              if (response.payload){
+                this.snackbarService.showSuccess('Task successfully created');
+                if(this.todoCardGridInstance().currentPage() === 1 || this.todoCardGridInstance().virtualized()){
+                  this.todoCardGridInstance().prependTask(response.payload);
+                }
+                else{
+                  this.onPageChanged(this.todoCardGridInstance().currentPage());
+                }
+              }
+            }
             else
               this.snackbarService.showWarning(
                 `Failed to create task: ${response.errors?.join(',\n')}`,
@@ -67,7 +78,14 @@ export class Todo {
       }
     });
   }
-
+  private onPageChanged(gridCurrentPage: number): void{
+    this.todoService.resolveTasks(gridCurrentPage, NumericalConstants.TodoCardGridPagedSize).subscribe({
+      next: response => {
+        if(response.isSuccess && response.payload)
+        this.todoCardGridInstance().cachedTasks.set(response.payload.items);
+      }
+    });
+  }
   protected readonly Severity = Severity;
   protected readonly Variant = Variant;
 }

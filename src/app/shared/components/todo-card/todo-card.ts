@@ -1,9 +1,10 @@
 import {
   Component,
+  computed,
   ElementRef,
   HostListener,
   inject,
-  input,
+  model,
   OnDestroy,
   OnInit,
   signal,
@@ -20,28 +21,31 @@ import { SnackbarService } from '../../../core/services/snackbar';
 import { TodoService } from '../../../core/services/todo.service';
 import { IPayloadContainer, ModalOptions } from '../../../core/models/system.modal.design';
 import { CreateTodoForm } from '../../../features/todo/components/create-todo-form/create-todo-form';
-// import {TodoCardGrid} from '../todo-card-grid/todo-card-grid';
-import { IconBtn } from '../icon-btn/icon-btn';
 import {MccConfirm} from '../modal-child-components/mcc-confirm/mcc-confirm';
-import { TooltipDirective } from '../../directives/tooltip.directives';
 import { StringDefaults } from '../../../core/models/system.string.defaults';
 import { interval, Subject, takeUntil } from 'rxjs';
+import { TaskCardProgressBadge } from './task-card-progress-badge/task-card-progress-badge';
 
 @Component({
   selector: 'app-todo-card',
-  imports: [RouterLink, IconBtn, TooltipDirective],
+  imports: [RouterLink, TaskCardProgressBadge],
   templateUrl: './todo-card.html',
   styleUrl: './todo-card.css',
 })
 export class TodoCard implements OnInit, OnDestroy {
-  // private readonly parentGridContext = inject(TodoCardGrid, { host: true });
   private readonly elementRef = inject(ElementRef);
   private readonly todoService = inject(TodoService);
   private readonly modalService = inject(ModalService);
   private readonly snackbarService = inject(SnackbarService);
-  public todoTaskItem = input.required<ToDoTaskDto>();
+  public todoTaskItem = model.required<ToDoTaskDto>();
   public isPopupHidden = signal<boolean>(true);
   private readonly destroy$ = new Subject<void>();
+  protected readonly progressbarWidth = computed(() => {
+    return Math.min(
+      100,
+      (this.todoTaskItem().completedPomodoros / this.todoTaskItem().estimatedPomodoros) * 100,
+    );
+  });
 
   constructor() {}
   public ngOnInit() {
@@ -156,21 +160,17 @@ export class TodoCard implements OnInit, OnDestroy {
     const completedPomodoros = task.completedPomodoros;
     const pomodoroProgress = estimatedPomodoro - completedPomodoros;
     if (!deadlineStr) return;
-    const deadline = new Date(deadlineStr).getDate();
+    const deadline = new Date(deadlineStr).getTime();
     if (deadline <= Date.now() && pomodoroProgress === estimatedPomodoro) {
-      const updatedToDoTask: ToDoTaskDto = {
-        ...task,
-        currentState: TaskState.Abandoned,
-      };
-      this.todoService.localUpdateToDoTask(updatedToDoTask);
+      this.todoTaskItem.set({...this.todoTaskItem(), currentState: TaskState.Missed});
       return;
     }
     if (deadline <= Date.now() && pomodoroProgress > 0) {
-      const updatedToDoTask: ToDoTaskDto = {
-        ...task,
-        currentState: TaskState.Missed,
-      };
-      this.todoService.localUpdateToDoTask(updatedToDoTask);
+      // const updatedToDoTask: ToDoTaskDto = {
+      //   ...task,
+      //   currentState: TaskState.Missed,
+      // };
+      // this.todoService.localUpdateToDoTask(updatedToDoTask);
       return;
     }
   }

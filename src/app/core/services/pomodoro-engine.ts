@@ -1,5 +1,6 @@
 import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 import { map, Subject, Subscription, takeUntil, tap, timer } from 'rxjs';
+import { NumericalConstants } from '../constants/number.constants';
 
 export const PomodoroPhase = {
   Focus: "FOCUS",
@@ -15,9 +16,9 @@ export type PomodoroPhaseType = typeof PomodoroPhase[keyof typeof PomodoroPhase]
 
 @Injectable()
 export class PomodoroEngine implements OnDestroy {
-  private readonly focusDuration: number = 25 * 60;
-  private readonly breakDuration: number = 5 * 60;
-  private readonly minFocusDuration: number = 10 * 60;
+  private readonly focusDuration: number = NumericalConstants.PomodoroFocusDuration * 60;
+  private readonly breakDuration: number = NumericalConstants.PomodoroBreakDuration * 60;
+  private readonly minFocusDuration: number = NumericalConstants.PomodoroMinFocusDuration * 60;
   // private readonly focusDuration: number = 1 * 60;
   // private readonly breakDuration: number = 1 * 60;
   // private readonly minFocusDuration: number = 5;

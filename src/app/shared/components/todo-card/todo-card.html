@@ -2,71 +2,20 @@
   <article class="todo-card d-flex flex-d-col jcon-first align-i-center">
     <div class="todo-thumbnail-container" [routerLink]="['/todos',todo.id]">
       <i class="material-symbols-outlined text-center">task</i>
-      @if(todo.currentState === TaskState.Completed){
-        <span class="task-status completed">
-          <span class="material-symbols-outlined">{{GoogleIcons.CheckCircle}}</span>
-          Completed
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Abandoned){
-        <span class="task-status abandoned">
-          <span class="material-symbols-outlined">{{GoogleIcons.HourglassEmpty}}</span>
-          Abandoned
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100) === 0){
-        <span class="task-status pending">
-          <span class="material-symbols-outlined">{{GoogleIcons.Pending}}</span>
-          Pending
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=10){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader10}}</span>
-          Ongoing
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=20){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader20}}</span>
-          Ongoing
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=40){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader40}}</span>
-          Ongoing
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=60){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader60}}</span>
-          Ongoing
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=80){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader80}}</span>
-          Ongoing
-        </span>
-      }
-      @else if (todo.currentState === TaskState.Active && Math.round((todo.completedPomodoros/todo.estimatedPomodoros)*100)<=90){
-        <span class="task-status ongoing">
-          <span class="material-symbols-outlined">{{GoogleIcons.ClockLoader90}}</span>
-          Ongoing
-        </span>
-      }
-      @if(todo.currentState === TaskState.Active){
-        <span class="priority-toggle"><app-icon-btn [materialIconName]="todo.isPriority ? GoogleIcons.CheckBox : GoogleIcons.CheckBoxBlank" (onClick)="HandlePriorityToggle()" Tooltip="Set Priority"/></span>
-      }
-      <span class="task-com-pom-count">{{todo.completedPomodoros}}</span>
-      <span class="task-est-pom-count">{{todo.estimatedPomodoros}}</span>
+      <div class="task-progress-bar" [style.width]="`${progressbarWidth()}%`"></div>
     </div>
     <div class="todo-card-details">
       <div class="todo-card-text" [routerLink]="['/todos',todo.id]">
-        <h5 class="">
-          {{todo.title}}
-        </h5>
+        <div class="todo-card-header d-flex flex-d-row jcon-s-between">
+          <h5 class="todo-title-wrapper">
+            <span class="truncate-text">{{todo.title}}</span>
+
+            @if(todo.isPriority){
+              <span class="material-symbols-outlined fc-primary">{{GoogleIcons.ArrowUpStack}}</span>
+            }
+          </h5>
+          <app-task-card-progress-badge [taskState]=todo.currentState [completedPomodoros]=todo.completedPomodoros [estimatedPomodoros]=todo.estimatedPomodoros />
+        </div>
         <p>{{todo.description}}</p>
       </div>
       @if(todo.currentState === TaskState.Active){
@@ -75,12 +24,30 @@
             more_vert
           </span>
           <div class="context-popup" [class.hidden]="isPopupHidden()">
+            @if(todo.completedPomodoros > 0){
+              <div class="context-entry">
+                <span class="material-symbols-outlined">{{GoogleIcons.ListAltCheck}}</span>
+                <p>Tag as complete</p>
+              </div>
+            }
+            @if(todo.isPriority){
+              <div class="context-entry">
+                <span class="material-symbols-outlined">{{GoogleIcons.ArrowUpStack}}</span>
+                <p>Deprioritize</p>
+              </div>
+            }
+            @else{
+              <div class="context-entry">
+                <span class="material-symbols-outlined">{{GoogleIcons.ArrowUpStack}}</span>
+                <p>Prioritize</p>
+              </div>
+            }
             <div class="context-entry" (click)="HandleEdit()">
-              <span class="material-symbols-outlined">edit</span>
-              <p>Edit</p>
+              <span class="material-symbols-outlined">{{GoogleIcons.Edit}}</span>
+              <p>Modify</p>
             </div>
             <div class="context-entry" (click)="HandleAbandon()">
-              <span class="material-symbols-outlined">block</span>
+              <span class="material-symbols-outlined">{{GoogleIcons.Block}}</span>
               <p>Abandon</p>
             </div>
           </div>

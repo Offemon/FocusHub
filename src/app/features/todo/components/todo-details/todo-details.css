@@ -127,7 +127,7 @@
   }
 }
 .task-page-lower-part{
-  padding: 10px 10px 12px;
+  /*padding: 10px 10px 12px;*/
   display: grid;
   grid-template-rows: auto auto;
   .bottom-todo-card-container{

@@ -1,19 +1,17 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { LogPomodoroSessionCommand, SessionDto } from '../models/session.model';
 import { ApiResponse, PagedResult } from '../models/ApiResponse';
-import {TodoService} from './todo.service';
-import { catchError, map, Observable, of } from 'rxjs';
-import { ParseProblemDetails } from '../utils/parser.util';
+import { map, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SessionService {
   private readonly http = inject(HttpClient);
-  private readonly todoService = inject(TodoService);
+  // private readonly todoService = inject(TodoService);
 
-  public initialTaskSessions: PagedResult<SessionDto> = {
+  public initialSessions: PagedResult<SessionDto> = {
     items: [],
     pageNumber: 1,
     pageSize: 10,
@@ -25,11 +23,8 @@ export class SessionService {
   public LogSession(command: LogPomodoroSessionCommand): Observable<ApiResponse<string>> {
     return this.http.post<string>('/sessions/log-session', command).pipe(
       map((response): ApiResponse<string> => {
-        this.todoService.IncrementSessionCount(command.ToDoTaskId);
+        // this.todoService.IncrementSessionCount(command.ToDoTaskId);
         return { isSuccess: true, payload: response };
-      }),
-      catchError((error: HttpErrorResponse): Observable<ApiResponse<never>> => {
-        return of(ParseProblemDetails(error));
       }),
     );
   }
@@ -41,12 +36,9 @@ export class SessionService {
           payload: taskSessions,
         };
       }),
-      catchError((error: HttpErrorResponse): Observable<ApiResponse<never>> => {
-        return of(ParseProblemDetails(error));
-      }),
     );
   }
-  public resolveTaskSessions(
+  public getTaskSessions(
     taskId: string,
     pageSize: number,
     pageNumber: number,
@@ -63,45 +55,35 @@ export class SessionService {
       }),
     );
   }
-  public resolveAllSessions(
+  public getAllSessions(
     pageSize: number,
-    pageNumber: number
-  ): Observable<ApiResponse<PagedResult<SessionDto>>>{
+    pageNumber: number,
+  ): Observable<ApiResponse<PagedResult<SessionDto>>> {
     const params = new HttpParams()
       .set('pageNumber', pageNumber.toString())
       .set('pageSize', pageSize.toString());
-    return this.http.get<PagedResult<SessionDto>>(`/sessions`, {params: params}).pipe(
+    return this.http.get<PagedResult<SessionDto>>(`/sessions`, { params: params }).pipe(
       map((response) => {
         return {
           isSuccess: true,
-          payload: response
+          payload: response,
         };
-      })
+      }),
     );
   }
-  public FetchAllSessions(): Observable<ApiResponse<SessionDto[]>> {
-    return this.http.get<SessionDto[]>('/sessions').pipe(
-      map((sessions): ApiResponse<SessionDto[]> => {
+  public getQuickSessions(
+    pageNumber: number,
+    pageSize: number,
+  ): Observable<ApiResponse<PagedResult<SessionDto>>> {
+    const params = new HttpParams()
+      .set('pageSize', pageSize.toString())
+      .set('pageNumber', pageNumber.toString());
+    return this.http.get<PagedResult<SessionDto>>('/sessions/quick', { params: params }).pipe(
+      map((sessions): ApiResponse<PagedResult<SessionDto>> => {
         return {
           isSuccess: true,
           payload: sessions,
         };
-      }),
-      catchError((error: HttpErrorResponse): Observable<ApiResponse<never>> => {
-        return of(ParseProblemDetails(error));
-      }),
-    );
-  }
-  public FetchQuickSessions(): Observable<ApiResponse<SessionDto[]>> {
-    return this.http.get<SessionDto[]>('/sessions/quick').pipe(
-      map((sessions): ApiResponse<SessionDto[]> => {
-        return {
-          isSuccess: true,
-          payload: sessions,
-        };
-      }),
-      catchError((error: HttpErrorResponse): Observable<ApiResponse<never>> => {
-        return of(ParseProblemDetails(error));
       }),
     );
   }

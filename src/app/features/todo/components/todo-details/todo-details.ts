@@ -1,4 +1,4 @@
-import { Component, computed, inject, Signal, signal } from '@angular/core';
+import { Component, inject, Signal, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TodoService } from '../../../../core/services/todo.service';
 import { DatePipe } from '@angular/common';
@@ -26,7 +26,7 @@ import { ApiResponse, PagedResult } from '../../../../core/models/ApiResponse';
 import { Severity } from '../../../../core/models/Severity';
 import { Variant } from '../../../../core/models/Variant';
 import {SessionRowContainer} from '../../../../shared/components/session-row-container/session-row-container';
-import { getResolvedSessionsStream, getResolvedTasksStream } from '../../../../core/utils/route-data';
+import { getResolvedSessionsStream, getResolvedSingleTaskStream, getResolvedTasksStream } from '../../../../core/utils/route-data';
 import { ROUTE_DATA_KEYS } from '../../../../core/constants/route.constants';
 
 
@@ -55,21 +55,27 @@ export class TodoDetails {
     this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
   );
-  protected readonly taskIdNew = computed(() => this.route.snapshot.paramMap.get('id'));
-  protected readonly task = computed(() =>
-    this.todoService.allToDos().find((t) => t.id === this.taskId()),
+  protected readonly task = toSignal(
+    getResolvedSingleTaskStream(
+      this.route,
+      ROUTE_DATA_KEYS.SINGLE_TODO,
+      this.todoService.emptyTask
+    ),
+    {
+      initialValue: this.todoService.emptyTask
+    }
   );
 
   protected readonly resolvedSessions = toSignal(
     getResolvedSessionsStream(
       this.route,
       ROUTE_DATA_KEYS.PAGED_TASK_SESSIONS,
-      this.sessionService.initialTaskSessions,
+      this.sessionService.initialSessions,
     ),
     {
       initialValue: {
         isSuccess: true,
-        payload: this.sessionService.initialTaskSessions,
+        payload: this.sessionService.initialSessions,
       } as ApiResponse<PagedResult<SessionDto>>,
     },
   );
@@ -77,7 +83,6 @@ export class TodoDetails {
     getResolvedTasksStream(
       this.route,
       ROUTE_DATA_KEYS.LITE_TODOS,
-      this.todoService,
       this.todoService.initialTasks,
     ),
     {
@@ -139,14 +144,13 @@ export class TodoDetails {
     });
   }
   public handleModifyTask(): void {
-    const currentTaskInstance = this.task();
-    if (!currentTaskInstance) return;
+
     const modalOptions: ModalOptions = {
       title: 'Update Task',
       closeOnOverlayClick: false,
       maxWidth: 'md',
     };
-    const payload: IPayloadContainer<ToDoTaskDto> = { payload: currentTaskInstance };
+    const payload: IPayloadContainer<ToDoTaskDto> = { payload: this.task() };
     const dialog = this.modal.show(CreateTodoForm, modalOptions, payload);
     dialog.onResult.then((updatedTask: UpdateToDoTaskDetailsCommand) => {
       if (!updatedTask) return;
@@ -164,16 +168,16 @@ export class TodoDetails {
     });
   }
   public handleDeleteTask() {
-    const id = this.taskId();
-    this.todoService.DeleteToDoTask(id).subscribe({
-      next: (response) => {
-        if (response.isSuccess) this.snackbarService.showSuccess('Task has been deleted.');
-        else this.snackbarService.showWarning(`${response.errors?.join(',\n')}`);
-      },
-      error: (err) => {
-        this.snackbarService.showError(`${StringDefaults}:${err}`);
-      },
-    });
+    // const id = this.taskId();
+    // this.todoService.DeleteToDoTask(id).subscribe({
+    //   next: (response) => {
+    //     if (response.isSuccess) this.snackbarService.showSuccess('Task has been deleted.');
+    //     else this.snackbarService.showWarning(`${response.errors?.join(',\n')}`);
+    //   },
+    //   error: (err) => {
+    //     this.snackbarService.showError(`${StringDefaults}:${err}`);
+    //   },
+    // });
   }
   protected markTaskComplete(): void {
     this.pomodoroEngine.PauseTimer();

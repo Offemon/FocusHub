@@ -1,4 +1,5 @@
 export const GoogleIcons = {
+  ArrowUpStack: "arrow_shape_up_stack",
   Lock: "lock",
   Block: "block",
   CheckBox: "check_box",
@@ -16,6 +17,7 @@ export const GoogleIcons = {
   Delete: "delete",
   Close: "close",
   CloseSmall: "close_small",
+  Cancel: "cancel",
   PlayArrow: "play_arrow",
   Pause: "pause",
   ListAltCheck: "list_alt_check",
@@ -31,6 +33,7 @@ export const GoogleIcons = {
   ClockLoader60: "clock_loader_60",
   ClockLoader80: "clock_loader_80",
   ClockLoader90: "clock_loader_90",
+  MoreTime: "more_time",
 } as const;
 
 export type MaterialIcons = typeof GoogleIcons[keyof typeof GoogleIcons];

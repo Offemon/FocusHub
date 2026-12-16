@@ -4,13 +4,30 @@ import { TodoService } from '../services/todo.service';
 import { Observable } from 'rxjs';
 import { ApiResponse, PagedResult } from '../models/ApiResponse';
 import { ToDoTaskDto } from '../models/todo.model';
+import { NumericalConstants } from '../constants/number.constants';
 
-export const todoResolver: ResolveFn<ApiResponse<PagedResult<ToDoTaskDto>>> = (_route, _state) => {
+export const todoResolver: ResolveFn<ApiResponse<ToDoTaskDto>> = (route, _state) => {
   const todoService = inject(TodoService);
-  return todoService.resolveTasks(1, 10);
+  const taskId = route.paramMap.get('id');
+  if(taskId)
+    return todoService.getTaskById(taskId);
+  return {
+    isSuccess: false
+  };
+};
+export const todoListResolver: ResolveFn<ApiResponse<PagedResult<ToDoTaskDto>>> = (_route, _state) => {
+  const todoService = inject(TodoService);
+  return todoService.resolveTasks(NumericalConstants.InitialPageNumber, NumericalConstants.TodoCardGridPagedSize);
 };
 
-export const liteTodoResolver: ResolveFn<ApiResponse<PagedResult<ToDoTaskDto>>> = (_route, _state): Observable<ApiResponse<PagedResult<ToDoTaskDto>>> => {
+export const liteTodoListResolver: ResolveFn<ApiResponse<PagedResult<ToDoTaskDto>>> = (route, _state): Observable<ApiResponse<PagedResult<ToDoTaskDto>>> => {
   const todoService = inject(TodoService);
-  return todoService.resolveActiveTasks(1, 8);
+  const excludedTaskId = route.paramMap.get('id');
+  console.log(excludedTaskId);
+  if(excludedTaskId)
+    return todoService.resolveActiveTasks(NumericalConstants.InitialPageNumber, NumericalConstants.TodoCardGridVirtualSize, excludedTaskId);
+  return todoService.resolveActiveTasks(
+    NumericalConstants.InitialPageNumber,
+    NumericalConstants.TodoCardGridVirtualSize,
+  );
 };

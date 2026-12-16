@@ -55,6 +55,8 @@ export class CreateTodoForm extends ModalChildComponentBase<ToDoTaskDto> {
     const isDateSame = currentLiveDate === originalDate;
     const isEnergySame = currentLive.energyLevel === this.originalToDoItem.energyLevel;
     const isPrioritySame = currentLive.isPriority === this.originalToDoItem.isPriority;
+
+
     return isTitleSame && isDateSame && isDescSame && isPomoSame && isEnergySame && isPrioritySame;
   });
 
@@ -83,8 +85,10 @@ export class CreateTodoForm extends ModalChildComponentBase<ToDoTaskDto> {
         }),
         filter(() => {
           const isFormInvalid = this.toDoForm.invalid;
-          const isDueDateMissing = !this.toDoForm.get('dueDate')?.value;
-          if (isFormInvalid || isDueDateMissing || this.isProcessing() || this.isDataUnedited())
+          console.log(isFormInvalid);
+          // const isDueDateMissing = !this.toDoForm.get('dueDate')?.value;
+          // console.log(isDueDateMissing);
+          if (isFormInvalid || this.isProcessing() || this.isDataUnedited())
             return false;
           this.isProcessing.set(true);
           return true;
@@ -123,7 +127,7 @@ export class CreateTodoForm extends ModalChildComponentBase<ToDoTaskDto> {
           this.isProcessing.set(false);
         },
         error: (error) => {
-          console.error('Modal form executtion thread collapsed', error);
+          console.error('Modal form execution thread collapsed', error);
           this.isProcessing.set(false);
           this.ngOnInit();
         },

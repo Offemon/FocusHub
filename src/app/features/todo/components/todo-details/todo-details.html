@@ -76,28 +76,6 @@
               <p>{{todo.description}}</p>
           </div>
         </div>
-    }@else{
-      <div class="task-page-upper-part">
-        <div class="task-details-container">
-          <div class="task-screen">
-            <span class="material-symbols-outlined">Task</span>
-          </div>
-          <div class="task-title-container">
-            <h4>Task not found</h4>
-          </div>
-          <div class="task-details-actions-container">
-            <span>0 sessions | --/--/--</span>
-            <div class="actions-container d-flex flex-d-row gap-1">
-              <button disabled><span class="material-symbols-outlined">edit_document</span> Edit Task</button>
-              <button disabled>Finish Task</button>
-              <button disabled>Finish Session</button>
-            </div>
-          </div>
-          <div class="task-details-description">
-            <p>There are no task description to show. Invalid task id.</p>
-          </div>
-        </div>
-      </div>
     }
     <div class="side-task-sessions-list">
       <h5 class="d-flex flex-d-row jcon-first align-i-center"><i class="material-symbols-outlined">{{GoogleIcons.History}}</i>Task sessions</h5>
@@ -105,8 +83,10 @@
     </div>
   </div>
   <div class="task-page-lower-part">
-      @if(todoService.PendingToDosExcept(taskId()).length > 0){
-        <app-todo-card-grid [tasks]="todoService.PendingToDosExcept(taskId())"/>
+      @if(resolvedTasks(); as resolvedTasks){
+        @if(resolvedTasks.isSuccess && resolvedTasks.payload){
+          <app-todo-card-grid [pagedTasks]="resolvedTasks.payload" [virtualized]="true"/>
+        }
       }
 
     <div class="todo-sessions-timeline mt-2">

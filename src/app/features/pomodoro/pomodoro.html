@@ -1,8 +1,15 @@
 <div>
   <app-session-player/>
 </div>
-<div class="tasks-container">
-  @if(todoService.pendingToDos().length > 0){
-    <app-todo-card-grid [tasks]="todoService.pendingToDos().slice(0,8)"/>
+<div class="quick-sessions-container">
+  @if(resolvedSessions(); as resolvedSessions){
+    @if(resolvedSessions.isSuccess && resolvedSessions.payload?.items){
+      <app-session-row-container [resolvedSessionsContainer]="resolvedSessions"/>
+    }
   }
+</div>
+<div class="tasks-container">
+<!--  @if(todoService.pendingToDos().length > 0){-->
+<!--    <app-todo-card-grid [pagedTasks]="todoService.pendingToDos().slice(0,8)"/>-->
+<!--  }-->
 </div>

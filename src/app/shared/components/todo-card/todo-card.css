@@ -12,40 +12,6 @@
     height: 182px;
     background-color: var(--bg-darker);
     border: 1px solid var(--bg-dark);
-    .material-symbols-outlined{
-      font-size: 10rem;
-    }
-    .task-status{
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-start;
-      align-items: center ;
-      gap: 0.5rem;
-      position: absolute;
-      top: 0;
-      left: 0;
-      padding: 0.5rem 1rem;
-      font-size: 1.25rem;
-      .material-symbols-outlined{
-        font-size: 2rem;
-      }
-    }
-    .task-status.completed{
-      color: var(--color-success);
-      border: 1px solid var(--color-success);
-    }
-    .task-status.ongoing{
-      color: var(--color-warning);
-      border: 1px solid var(--color-warning);
-    }
-    .task-status.pending{
-      color: var(--color-info);
-      border: 1px solid var(--color-info);
-    }
-    .task-status.abandoned{
-      color: var(--color-fatal);
-      border: 1px solid var(--color-fatal);
-    }
     .priority-toggle{
       position: absolute;
       top: 0;
@@ -61,6 +27,13 @@
       font-size: 1.5rem;
       bottom: 5px;
     }
+    .task-progress-bar{
+      display: block;
+      height: 5px;
+      position: absolute;
+      bottom: 0;
+      background: var(--primary);
+    }
     .task-com-pom-count{
       left: 5px;
       border: 1px solid var(--primary);
@@ -73,18 +46,29 @@
   .todo-card-details{
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 20px;
+    grid-template-columns: minmax(0, 1fr) 20px;
     padding: 0.5rem;
     .todo-card-text{
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      width: 100%;
-      height: 25%;
-      h5, p{
-        /*white-space: nowrap;*/
-        /*overflow: hidden;*/
+      min-width: 0;
+      .todo-card-header{
+        min-width: 0;
+      }
+      .todo-title-wrapper{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+        margin: 0;
+      }
+      .truncate-text{
+        display: block;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
         text-overflow: ellipsis;
       }
     }
@@ -96,6 +80,7 @@
       user-select: none;
       .context-popup{
         z-index: 10;
+        width: fit-content;
         position:absolute;
         cursor: unset;
         padding: 1rem;
@@ -113,13 +98,13 @@
           display: flex;
           flex-direction: row;
           justify-content: flex-start;
-          align-items: center;
-          gap: 0.5rem;
+          gap: 1rem;
           .material-symbols-outlined{
             font-size: 1.5rem;
           }
           p{
-            font-size: 1.25rem;
+            font-size: 1.5rem;
+            text-wrap: nowrap;
           }
           &:hover{
             color: var(--primary);
